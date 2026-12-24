@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AE TOP UP</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{background:#151515;padding:22px;text-align:center;border-bottom:2px solid #d5a323}
+h1{color:#f5c542;margin:0}
+main{max-width:600px;margin:20px auto;padding:15px}
+.card{background:#171717;padding:18px;border-radius:12px;margin-bottom:18px}
+h2{color:#f5c542;font-size:20px}
+label{display:block;margin:12px 0 6px}
+input,select,button{width:100%;padding:13px;border-radius:7px;border:1px solid #555;font-size:16px}
+input,select{background:#242424;color:white}
+button{background:#e5b52d;color:#111;font-weight:bold;border:0;margin-top:15px}
+button:active{opacity:.8}
+.note{color:#ccc;font-size:14px;line-height:1.6}
+.result{padding:12px;margin-top:12px;background:#242424;border-radius:7px;overflow-wrap:anywhere}
+footer{text-align:center;color:#999;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>AE TOP UP</h1>
+<p>Free Fire Diamond & Top Up Store</p>
+</header>
+
+<main>
+<section class="card">
+<h2>💎 নতুন অর্ডার</h2>
+<form id="orderForm">
+<label>Free Fire UID</label>
+<input name="uid" required inputmode="numeric" placeholder="আপনার Free Fire UID">
+
+<label>প্যাকেজ নির্বাচন করুন</label>
+<select name="package" required>
+<option value="">প্যাকেজ নির্বাচন করুন</option>
+{% for package, price in packages.items() %}
+<option value="{{ package }}">{{ package }} - {{ price }} TK</option>
+{% endfor %}
+</select>
+
+<label>পেমেন্ট পদ্ধতি</label>
+<select name="payment" required>
+<option value="">পেমেন্ট নির্বাচন করুন</option>
+{% for method, number in payments.items() %}
+<option value="{{ method }}">{{ method }}</option>
+{% endfor %}
+</select>
+
+<div class="note">
+<b>পেমেন্ট নম্বর:</b><br>
+bKash: 01952130375<br>
+Nagad: 01909666245<br>
+প্রথমে পেমেন্ট করুন, তারপর নিচের তথ্য দিন।
+</div>
+
+<label>যে নম্বর থেকে টাকা পাঠিয়েছেন</label>
+<input name="sender_number" required placeholder="আপনার পেমেন্ট নম্বর">
+
+<label>Transaction ID (TrxID)</label>
+<input name="trxid" required placeholder="আপনার TrxID">
+
+<button type="submit">অর্ডার জমা দিন</button>
+</form>
+<div id="orderResult" class="result" hidden></div>
+</section>
+
+<section class="card">
+<h2>🔎 অর্ডার ট্র্যাক করুন</h2>
+<label>Order ID</label>
+<input id="trackId" type="number" placeholder="অর্ডার ID">
+<label>Free Fire UID</label>
+<input id="trackUid" inputmode="numeric" placeholder="আপনার UID">
+<button type="button" onclick="trackOrder()">অর্ডার দেখুন</button>
+<div id="trackResult" class="result" hidden></div>
+</section>
+
+<p class="note">পেমেন্ট যাচাই করার পর অ্যাডমিন অর্ডার Approve করবেন। শুধু TrxID জমা দিলেই অর্ডার সম্পন্ন হবে না।</p>
+</main>
+
+<footer>© AE TOP UP</footer>
+
+<script>
+const form = document.getElementById("orderForm");
+
+form.addEventListener("submit", async function(e){
+ e.preventDefault();
+ const result = document.getElementById("orderResult");
+ result.hidden = false;
+ result.textContent = "অর্ডার জমা হচ্ছে...";
+
+ const data = Object.fromEntries(new FormData(form).entries());
+
+ try{
+  const response = await fetch("/api/orders",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify(data)
+  });
+  const answer = await response.json();
+
+  if(answer.ok){
+   result.textContent = answer.message + " আপনার Order ID: " + answer.order_id;
+   form.reset();
+  }else{
+   result.textContent = answer.message || "অর্ডার জমা হয়নি।";
+  }
+ }catch(error){
+  result.textContent = "সার্ভারের সাথে যোগাযোগ করা যাচ্ছে না। আবার চেষ্টা করুন।";
+ }
+});
+
+async function trackOrder(){
+ const id = document.getElementById("trackId").value;
+ const uid = document.getElementById("trackUid").value;
+ const result = document.getElementById("trackResult");
+ result.hidden = false;
+
+ if(!id || !uid){
+  result.textContent = "Order ID এবং UID দিন।";
+  return;
+ }
+
+ result.textContent = "খোঁজা হচ্ছে...";
+
+ try{
+  const response = await fetch("/api/orders/"+encodeURIComponent(id)+"?uid="+encodeURIComponent(uid));
+  const data = await response.json();
+
+  if(data.ok){
+   result.textContent = "Order ID: "+data.order_id+
+    " | Package: "+data.package+
+    " | Amount: "+data.amount+" TK"+
+    " | Status: "+data.status;
+  }else{
+   result.textContent = data.message || "অর্ডার পাওয়া যায়নি।";
+  }
+ }catch(error){
+  result.textContent = "সার্ভারে সমস্যা হয়েছে।";
+ }
+}
+</script>
+</body>
+</html>
