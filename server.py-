@@ -1,1 +1,144 @@
+import os
+import sqlite3
+from datetime import datetime, timezone
+from flask import Flask, request, jsonify, send_from_directory
 
+app = Flask(__name__)
+DB = "orders.db"
+
+PACKAGES = {
+    "25 Diamond": 23,
+    "50 Diamond": 39,
+    "115 Diamond": 79,
+    "240 Diamond": 158,
+    "355 Diamond": 237,
+    "505 Diamond": 339,
+    "610 Diamond": 400,
+    "850 Diamond": 558,
+    "1090 Diamond": 716,
+    "1240 Diamond": 800,
+    "1720 Diamond": 1116,
+    "2090 Diamond": 1358,
+    "2530 Diamond": 1600,
+    "4010 Diamond": 2560,
+    "5060 Diamond": 3200,
+    "Weekly": 158,
+    "Monthly": 790,
+    "Level-6": 42,
+    "Level-10": 75,
+    "Level-15": 75,
+    "Level-20": 75,
+    "Level-25": 75,
+    "Level-30": 105,
+    "200 Like": 5,
+    "440 Like": 10,
+    "660 Like": 15,
+    "1540 Like": 35,
+    "3300 Like": 75,
+    "6600 Like": 150,
+    "13200 Like": 300
+}
+
+def connect_db():
+    con = sqlite3.connect(DB)
+    con.row_factory = sqlite3.Row
+    return con
+
+def init_db():
+    with connect_db() as con:
+        con.execute("""
+            CREATE TABLE IF NOT EXISTS orders (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                uid TEXT NOT NULL,
+                package TEXT NOT NULL,
+                amount INTEGER NOT NULL,
+                payment TEXT NOT NULL,
+                trxid TEXT NOT NULL,
+                status TEXT DEFAULT 'Pending',
+                created_at TEXT NOT NULL
+            )
+        """)
+
+init_db()
+
+@app.route("/")
+def home():
+    return send_from_directory(".", "index.html")
+
+@app.route("/api/orders", methods=["POST"])
+def create_order():
+    data = request.get_json(silent=True) or {}
+
+    uid = str(data.get("uid", "")).strip()
+    package = str(data.get("package", "")).strip()
+    payment = str(data.get("payment", "")).strip()
+    trxid = str(data.get("trxid", "")).strip()
+
+    if not all([uid, package, payment, trxid]):
+        return jsonify({"error": "সব তথ্য পূরণ করুন"}), 400
+
+    if package not in PACKAGES:
+        return jsonify({"error": "ভুল প্যাকেজ"}), 400
+
+    if payment not in ["bKash", "Nagad"]:
+        return jsonify({"error": "ভুল পেমেন্ট পদ্ধতি"}), 400
+
+    amount = PACKAGES[package]
+
+    with connect_db() as con:
+        cur = con.execute("""
+            INSERT INTO orders
+            (uid, package, amount, payment, trxid, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (
+            uid, package, amount, payment, trxid,
+            datetime.now(timezone.utc).isoformat()
+        ))
+        order_id = cur.lastrowid
+
+    return jsonify({
+        "message": "অর্ডার জমা হয়েছে। পেমেন্ট যাচাইয়ের অপেক্ষায় থাকুন।",
+        "order_id": order_id,
+        "status": "Pending"
+    }), 201
+
+def admin_required():
+    key = os.environ.get("ADMIN_KEY")
+    return bool(key) and request.headers.get("X-Admin-Key") == key
+
+@app.route("/api/admin/orders", methods=["GET"])
+def admin_orders():
+    if not admin_required():
+        return jsonify({"error": "Unauthorized"}), 401
+
+    with connect_db() as con:
+        rows = con.execute(
+            "SELECT * FROM orders ORDER BY id DESC"
+        ).fetchall()
+
+    return jsonify([dict(row) for row in rows])
+
+@app.route("/api/admin/orders/<int:order_id>", methods=["POST"])
+def update_order(order_id):
+    if not admin_required():
+        return jsonify({"error": "Unauthorized"}), 401
+
+    data = request.get_json(silent=True) or {}
+    status = data.get("status")
+
+    if status not in ["Approved", "Rejected"]:
+        return jsonify({"error": "ভুল Status"}), 400
+
+    with connect_db() as con:
+        cur = con.execute(
+            "UPDATE orders SET status=? WHERE id=?",
+            (status, order_id)
+        )
+
+    if cur.rowcount == 0:
+        return jsonify({"error": "অর্ডার পাওয়া যায়নি"}), 404
+
+    return jsonify({"message": "Status updated", "status": status})
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
