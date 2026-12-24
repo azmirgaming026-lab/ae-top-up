@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AE TOP UP</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090909;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#151515;padding:20px;
+ text-align:center;border-bottom:2px solid #d6a52a;
+}
+.logo{font-size:29px;font-weight:bold;color:#ffc83d}
+header p{color:#aaa;margin-bottom:0}
+.container{max-width:650px;margin:auto;padding:16px}
+h2{color:#ffc83d;font-size:20px}
+.section{
+ background:#171717;padding:16px;
+ border:1px solid #383838;border-radius:13px;
+ margin:15px 0;
+}
+.grid{
+ display:grid;grid-template-columns:1fr 1fr;gap:10px;
+}
+.product{
+ background:#242424;border:1px solid #555;
+ padding:13px;border-radius:10px;
+ cursor:pointer;text-align:center;
+}
+.product.selected{
+ border:2px solid #ffc83d;
+ background:#3a2d12;
+}
+.product b{display:block;margin-bottom:7px}
+.price{color:#ffc83d;font-weight:bold}
+label{display:block;margin:13px 0 6px;color:#ddd}
+input,select{
+ width:100%;padding:13px;border-radius:8px;
+ background:#292929;border:1px solid #555;
+ color:white;font-size:15px;
+}
+button{
+ border:0;border-radius:9px;padding:14px;
+ font-size:16px;font-weight:bold;cursor:pointer;
+}
+.submit{
+ width:100%;background:#ffc83d;color:#111;
+ margin-top:18px;
+}
+.pay{
+ padding:12px;background:#292929;
+ border:1px solid #555;border-radius:9px;
+ margin:8px 0;
+}
+.note{font-size:13px;color:#bbb;line-height:1.6}
+footer{text-align:center;color:#888;padding:25px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">💎 AE TOP UP</div>
+ <p>FAST • SAFE • RELIABLE</p>
+</header>
+
+<div class="container">
+
+<div class="section">
+ <h2>🎮 আমাদের সার্ভিস</h2>
+ <div class="grid">
+  <div class="product" onclick="showCategory('uid')">💎<br>UID TOP UP</div>
+  <div class="product" onclick="showCategory('membership')">📅<br>WEEKLY / MONTHLY</div>
+  <div class="product" onclick="showCategory('pass')">🎟<br>LEVEL UP PASS</div>
+  <div class="product" onclick="showCategory('like')">❤️<br>FF LIKE</div>
+ </div>
+</div>
+
+<div class="section">
+ <h2>🛒 প্যাকেজ নির্বাচন করুন</h2>
+ <div id="products" class="grid">
+  <p class="note">উপরের একটি সার্ভিস নির্বাচন করুন।</p>
+ </div>
+</div>
+
+<div class="section">
+ <h2>📝 অর্ডার তথ্য</h2>
+
+ <label>Free Fire UID</label>
+ <input id="uid" placeholder="আপনার Free Fire UID লিখুন">
+
+ <label>আপনার Telegram Username (ঐচ্ছিক)</label>
+ <input id="username" placeholder="@username">
+
+ <label>পেমেন্ট পদ্ধতি</label>
+ <select id="payment">
+  <option value="">পেমেন্ট নির্বাচন করুন</option>
+  <option value="bKash">bKash</option>
+  <option value="Nagad">Nagad</option>
+ </select>
+
+ <div class="pay">
+  <b>🩷 bKash Personal</b>
+  <p>01952130375</p>
+  <button onclick="copyNumber('01952130375')">নম্বর কপি</button>
+ </div>
+
+ <div class="pay">
+  <b>🟠 Nagad Personal</b>
+  <p>01909666245</p>
+  <button onclick="copyNumber('01909666245')">নম্বর কপি</button>
+ </div>
+
+ <label>Transaction ID (TrxID)</label>
+ <input id="trxid" placeholder="আপনার TrxID লিখুন">
+
+ <button class="submit" onclick="placeOrder()">
+  অর্ডার জমা দিন
+ </button>
+
+ <p class="note">
+ টাকা পাঠানোর পর সঠিক TrxID দিন।
+ পেমেন্ট যাচাই করে অ্যাডমিন অর্ডার অনুমোদন করবেন।
+ </p>
+</div>
+
+<div class="section">
+ <h2>📦 অর্ডার তথ্য</h2>
+ <p class="note">
+ অর্ডার জমা দেওয়ার পর অ্যাডমিনের যাচাই ও অনুমোদন প্রয়োজন।
+ </p>
+</div>
+
+</div>
+
+<footer>
+ AE TOP UP © 2026<br>
+ Thank you for choosing us ❤️
+</footer>
+
+<script>
+const data={
+ uid:[
+ ["25 Diamond",23],["50 Diamond",39],
+ ["115 Diamond",79],["240 Diamond",158],
+ ["355 Diamond",237],["505 Diamond",339],
+ ["610 Diamond",400],["850 Diamond",558],
+ ["1090 Diamond",716],["1240 Diamond",800],
+ ["1720 Diamond",1116],["2090 Diamond",1358],
+ ["2530 Diamond",1600],["4010 Diamond",2560],
+ ["5060 Diamond",3200]
+ ],
+ membership:[
+ ["Weekly",158],["Monthly",790]
+ ],
+ pass:[
+ ["Level-6",42],["Level-10",75],
+ ["Level-15",75],["Level-20",75],
+ ["Level-25",75],["Level-30",105]
+ ],
+ like:[
+ ["200 Like - 1 Day",5],
+ ["440 Like - 2 Day",10],
+ ["660 Like - 3 Day",15],
+ ["1540 Like - 7 Day",35],
+ ["3300 Like - 15 Day",75],
+ ["6600 Like - 30 Day",150],
+ ["13200 Like - 60 Day",300]
+ ]
+};
+
+let category="";
+let selected=null;
+
+function showCategory(cat){
+ category=cat;
+ selected=null;
+ const box=document.getElementById("products");
+ box.innerHTML="";
+ data[cat].forEach((item,index)=>{
+  const div=document.createElement("div");
+  div.className="product";
+  div.innerHTML="<b>"+item[0]+"</b><span class='price'>৳ "+item[1]+"</span>";
+  div.onclick=()=>{
+   selected=index;
+   document.querySelectorAll("#products .product")
+    .forEach(x=>x.classList.remove("selected"));
+   div.classList.add("selected");
+  };
+  box.appendChild(div);
+ });
+}
+
+function copyNumber(number){
+ navigator.clipboard.writeText(number)
+ .then(()=>alert("নম্বর কপি হয়েছে: "+number))
+ .catch(()=>alert("নম্বর: "+number));
+}
+
+function placeOrder(){
+ const uid=document.getElementById("uid").value.trim();
+ const payment=document.getElementById("payment").value;
+ const trx=document.getElementById("trxid").value.trim();
+ const username=document.getElementById("username").value.trim();
+
+ if(!category || selected===null){
+  alert("আগে একটি প্যাকেজ নির্বাচন করুন");
+  return;
+ }
+ if(!uid || !payment || !trx){
+  alert("সব প্রয়োজনীয় তথ্য পূরণ করুন");
+  return;
+ }
+
+ const item=data[category][selected];
+
+ alert(
+  "অর্ডারের তথ্য প্রস্তুত হয়েছে!\n\n"+
+  "প্যাকেজ: "+item[0]+"\n"+
+  "মূল্য: "+item[1]+" টাকা\n"+
+  "UID: "+uid+"\n"+
+  "পেমেন্ট: "+payment+"\n"+
+  "TrxID: "+trx+"\n\n"+
+  "এটি এখনো সার্ভারে জমা হয়নি।"
+ );
+}
+</script>
+
+</body>
+</html>
