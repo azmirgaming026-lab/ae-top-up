@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AE TOP UP Admin</title>
+<style>
+body{background:#090909;color:white;font-family:Arial;padding:15px}
+h1{color:#f5c542;text-align:center}
+.card{background:#191919;padding:15px;border-radius:10px;margin:12px 0}
+button{padding:10px;background:#e5b52d;border:0;border-radius:6px;margin:5px}
+.reject{background:#e44;color:white}
+</style>
+</head>
+<body>
+<h1>AE TOP UP ADMIN PANEL</h1>
+<a href="/admin/logout" style="color:#f5c542">Logout</a>
+
+{% for order in orders %}
+<div class="card">
+<h3>Order #{{ order.id }}</h3>
+<p>UID: {{ order.uid }}</p>
+<p>Package: {{ order.package }}</p>
+<p>Amount: {{ order.amount }} TK</p>
+<p>Payment: {{ order.payment }}</p>
+<p>Sender: {{ order.sender_number }}</p>
+<p>TrxID: {{ order.trxid }}</p>
+<p>Status: {{ order.status }}</p>
+
+<form method="POST" action="/admin/order/{{ order.id }}/approve">
+<button type="submit">Approve</button>
+</form>
+
+<form method="POST" action="/admin/order/{{ order.id }}/reject">
+<button class="reject" type="submit">Reject</button>
+</form>
+</div>
+{% else %}
+<p>এখনো কোনো অর্ডার নেই।</p>
+{% endfor %}
+</body>
+</html>
