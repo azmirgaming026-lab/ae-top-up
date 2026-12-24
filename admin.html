@@ -1,0 +1,16 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin • AE TOP UP</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header class="top"><div class="brand">💎 AE <span>ADMIN</span></div><a href="/admin/logout">Logout</a></header><main>
+<section class="panel"><h1>অর্ডার তালিকা</h1><p>প্রতিটি পেমেন্ট bKash/Nagad অ্যাপে নিজে যাচাই করে তারপর Approve করবেন। শুধু TrxID দেখে অনুমোদন করবেন না।</p>
+{% for category, message in get_flashed_messages(with_categories=true) %}<p class="result">{{ message }}</p>{% endfor %}
+{% if orders %}
+<div class="orders">{% for o in orders %}<article class="order">
+<h3>Order #{{ o.id }} — <span class="status">{{ o.status }}</span></h3>
+<p><b>UID:</b> {{ o.uid }} {% if o.player_name %} | <b>Name:</b> {{ o.player_name }}{% endif %}</p>
+<p><b>Package:</b> {{ o.package }} | <b>Amount:</b> ৳{{ o.amount }}</p>
+<p><b>Payment:</b> {{ o.payment }} | <b>Sender:</b> {{ o.sender_number }}</p>
+<p><b>TrxID:</b> <code>{{ o.trxid }}</code></p>
+<p><b>সময়:</b> {{ o.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</p>
+{% if o.status == 'Pending' %}<div class="actions"><form method="post" action="/admin/order/{{ o.id }}/Approved"><button class="primary">Approve</button></form><form method="post" action="/admin/order/{{ o.id }}/Rejected"><button class="danger">Reject</button></form></div>{% endif %}
+</article>{% endfor %}</div>
+{% else %}<p>এখনো কোনো অর্ডার আসেনি।</p>{% endif %}
+</section></main></body></html>

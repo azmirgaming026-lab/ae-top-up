@@ -1,0 +1,4 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Login • AE TOP UP</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><main class="narrow"><div class="panel"><div class="brand">💎 AE <span>TOP UP</span></div><h1>Admin Login</h1>
+{% for category, message in get_flashed_messages(with_categories=true) %}<p class="result">{{ message }}</p>{% endfor %}
+<form method="post"><label>Admin Password<input type="password" name="password" required autocomplete="current-password"></label><button class="primary">Login</button></form><p><a href="/">← ওয়েবসাইটে ফিরুন</a></p></div></main></body></html>
